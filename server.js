@@ -17,6 +17,71 @@ app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(express.static(publicDirectory, { maxAge: "1h" }));
 
+function decodeXml(value) {
+  const entities = {
+    amp: "&",
+    apos: "'",
+    gt: ">",
+    lt: "<",
+    quot: '"',
+  };
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) =>
+      String.fromCodePoint(parseInt(code, 16))
+    )
+    .replace(/&#(\d+);/g, (_, code) =>
+      String.fromCodePoint(parseInt(code, 10))
+    )
+    .replace(/&([a-z]+);/gi, (match, entity) =>
+      entities[entity.toLowerCase()] || match
+    );
+}
+
+function getXmlTag(item, tagName) {
+  const expression = new RegExp(
+    `<${tagName}>([\\s\\S]*?)</${tagName}>`,
+    "i"
+  );
+  const match = item.match(expression);
+  return match ? decodeXml(match[1].trim()) : "";
+}
+
+async function searchWithBingRss(query) {
+  const url = new URL("https://www.bing.com/search");
+  url.searchParams.set("format", "rss");
+  url.searchParams.set("q", query);
+
+  const response = await fetch(url, {
+    headers: { Accept: "application/rss+xml, application/xml" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`Fallback search returned HTTP ${response.status}`);
+  }
+
+  const xml = await response.text();
+  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+    .slice(0, 8)
+    .flatMap(([, item]) => {
+      const title = getXmlTag(item, "title");
+      const resultUrl = getXmlTag(item, "link");
+      const body = getXmlTag(item, "description");
+      try {
+        const parsedUrl = new URL(resultUrl);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) return [];
+        return [{
+          title: title || "بدون عنوان",
+          url: parsedUrl.href,
+          host: parsedUrl.host,
+          body,
+        }];
+      } catch {
+        return [];
+      }
+    });
+}
+
 function enforceSearchRateLimit(req, res, next) {
   const now = Date.now();
   const ip = req.ip || req.socket.remoteAddress || "unknown";
@@ -65,11 +130,12 @@ app.get("/api/search", enforceSearchRateLimit, async (req, res) => {
     return res.json({ results: cached.results });
   }
 
+  let results = [];
   try {
     const response = await search(query, {
       safeSearch: SafeSearchType.MODERATE,
     });
-    const results = (response.results || [])
+    results = (response.results || [])
       .slice(0, 8)
       .flatMap((result) => {
         try {
@@ -85,19 +151,27 @@ app.get("/api/search", enforceSearchRateLimit, async (req, res) => {
           return [];
         }
       });
-
-    searchCache.set(cacheKey, { createdAt: Date.now(), results });
-    if (searchCache.size > 100) {
-      const oldestKey = searchCache.keys().next().value;
-      searchCache.delete(oldestKey);
-    }
-    return res.json({ results });
   } catch (error) {
-    console.error("Search request failed:", error.message);
-    return res.status(502).json({
-      error: "تعذّر الاتصال بخدمة البحث. تحقق من الإنترنت وحاول مجددًا.",
-    });
+    console.warn("Primary search failed; trying RSS fallback:", error.message);
   }
+
+  if (!results.length) {
+    try {
+      results = await searchWithBingRss(query);
+    } catch (error) {
+      console.error("All search providers failed:", error.message);
+      return res.status(502).json({
+        error: "تعذّر الاتصال بخدمات البحث. حاول مجددًا بعد قليل.",
+      });
+    }
+  }
+
+  searchCache.set(cacheKey, { createdAt: Date.now(), results });
+  if (searchCache.size > 100) {
+    const oldestKey = searchCache.keys().next().value;
+    searchCache.delete(oldestKey);
+  }
+  return res.json({ results });
 });
 
 app.use((req, res) => {
