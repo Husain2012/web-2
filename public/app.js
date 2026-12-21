@@ -5,11 +5,121 @@ const queryInput = document.getElementById("query");
 const submitButton = document.getElementById("submit-button");
 const statusBox = document.getElementById("status");
 const resultsBox = document.getElementById("results");
+const workspaceTabs = document.getElementById("workspace-tabs");
 const siteViewer = document.getElementById("site-viewer");
 const siteFrame = document.getElementById("site-frame");
 const viewerTitle = document.getElementById("viewer-title");
-const externalLink = document.getElementById("open-external");
 const backToResults = document.getElementById("back-to-results");
+
+let nextTabId = 2;
+let activeTabId = 1;
+const tabs = [{
+  id: 1,
+  title: "بحث جديد",
+  query: "",
+  results: null,
+  currentUrl: "",
+  currentTitle: "",
+}];
+
+function getActiveTab() {
+  return tabs.find((tab) => tab.id === activeTabId);
+}
+
+function renderTabs() {
+  workspaceTabs.replaceChildren();
+
+  for (const tab of tabs) {
+    const item = document.createElement("div");
+    item.className = "workspace-tab";
+    if (tab.id === activeTabId) item.classList.add("active");
+
+    const selectButton = document.createElement("button");
+    selectButton.type = "button";
+    selectButton.className = "workspace-tab-select";
+    selectButton.textContent = tab.title;
+    selectButton.setAttribute("aria-current", tab.id === activeTabId ? "page" : "false");
+    selectButton.addEventListener("click", () => {
+      activeTabId = tab.id;
+      renderTabs();
+      renderActiveTab();
+    });
+    item.append(selectButton);
+
+    if (tabs.length > 1) {
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "workspace-tab-close";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", "إغلاق " + tab.title);
+      closeButton.addEventListener("click", () => closeTab(tab.id));
+      item.append(closeButton);
+    }
+
+    workspaceTabs.append(item);
+  }
+
+  const newTabButton = document.createElement("button");
+  newTabButton.type = "button";
+  newTabButton.className = "new-workspace-tab";
+  newTabButton.textContent = "+ تبويب جديد";
+  newTabButton.addEventListener("click", createTab);
+  workspaceTabs.append(newTabButton);
+}
+
+function createTab() {
+  const tab = {
+    id: nextTabId++,
+    title: "بحث جديد",
+    query: "",
+    results: null,
+    currentUrl: "",
+    currentTitle: "",
+  };
+  tabs.push(tab);
+  activeTabId = tab.id;
+  renderTabs();
+  renderActiveTab();
+  queryInput.focus();
+}
+
+function closeTab(tabId) {
+  if (tabs.length < 2) return;
+  const closedIndex = tabs.findIndex((tab) => tab.id === tabId);
+  if (closedIndex < 0) return;
+
+  tabs.splice(closedIndex, 1);
+  if (activeTabId === tabId) {
+    activeTabId = tabs[Math.min(closedIndex, tabs.length - 1)].id;
+  }
+  renderTabs();
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  const tab = getActiveTab();
+  queryInput.value = tab.query;
+
+  if (tab.currentUrl) {
+    siteFrame.src = tab.currentUrl;
+    viewerTitle.textContent = tab.currentTitle;
+    siteViewer.hidden = false;
+    resultsBox.hidden = true;
+    statusBox.textContent = "عرض الموقع داخل تبويب NOVA";
+    return;
+  }
+
+  siteFrame.src = "about:blank";
+  siteViewer.hidden = true;
+  resultsBox.hidden = false;
+  if (tab.results === null) {
+    resultsBox.replaceChildren();
+    statusBox.textContent = tab.query ? "جارٍ البحث..." : "";
+  } else {
+    showResults(tab.results);
+    statusBox.textContent = "نتائج البحث عن: " + tab.query;
+  }
+}
 
 function showMessage(message) {
   const box = document.createElement("div");
@@ -58,25 +168,30 @@ function openSiteInViewer(address, title) {
   }
   if (!["http:", "https:"].includes(destination.protocol)) return;
 
-  viewerTitle.textContent = title;
-  externalLink.href = destination.href;
-  siteFrame.src = destination.href;
-  resultsBox.hidden = true;
-  siteViewer.hidden = false;
-  statusBox.textContent = "عرض الموقع داخل NOVA";
+  const tab = getActiveTab();
+  tab.currentUrl = destination.href;
+  tab.currentTitle = title;
+  renderActiveTab();
 }
 
 backToResults.addEventListener("click", () => {
-  siteFrame.src = "about:blank";
-  siteViewer.hidden = true;
-  resultsBox.hidden = false;
-  statusBox.textContent = "نتائج البحث";
+  const tab = getActiveTab();
+  tab.currentUrl = "";
+  renderActiveTab();
 });
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const query = queryInput.value.trim();
   if (!query) return;
+
+  const tab = getActiveTab();
+  tab.query = query;
+  tab.title = query.slice(0, 24);
+  tab.results = null;
+  tab.currentUrl = "";
+  tab.currentTitle = "";
+  renderTabs();
 
   statusBox.textContent = "جارٍ البحث...";
   siteFrame.src = "about:blank";
@@ -92,12 +207,18 @@ form.addEventListener("submit", async (event) => {
       throw new Error(data.error || "تعذّر إكمال البحث.");
     }
 
-    statusBox.textContent = "نتائج البحث عن: " + query;
-    showResults(data.results);
+    tab.results = data.results;
+    if (activeTabId === tab.id) renderActiveTab();
   } catch (error) {
-    statusBox.textContent = "تعذّر إكمال البحث";
-    showMessage(error.message || "تحقق من اتصال الإنترنت ثم حاول مجددًا.");
+    tab.results = [];
+    if (activeTabId === tab.id) {
+      statusBox.textContent = "تعذّر إكمال البحث";
+      showMessage(error.message || "تحقق من اتصال الإنترنت ثم حاول مجددًا.");
+    }
   } finally {
     submitButton.disabled = false;
   }
 });
+
+renderTabs();
+renderActiveTab();

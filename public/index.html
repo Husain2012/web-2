@@ -14,6 +14,7 @@
     <div class="brand">NOVA</div>
     <h1>بحث الويب</h1>
     <p class="tagline">واجهة NOVA الخاصة للبحث على الويب</p>
+    <nav id="workspace-tabs" class="workspace-tabs" aria-label="تبويبات NOVA"></nav>
     <form id="search-form">
       <input id="query" name="q" type="search" maxlength="200"
              placeholder="اكتب ما تريد البحث عنه..." autocomplete="off" autofocus required>
@@ -27,11 +28,9 @@
       <div class="viewer-toolbar">
         <button id="back-to-results" type="button">العودة إلى النتائج</button>
         <span id="viewer-title" class="viewer-title"></span>
-        <a id="open-external" class="external-link"
-           target="_blank" rel="noopener noreferrer">فتح خارج NOVA</a>
       </div>
       <p class="viewer-note">
-        إذا منع الموقع عرضه هنا، استخدم «فتح خارج NOVA».
+        بعض المواقع تمنع عرضها داخل NOVA؛ في هذه الحالة قد لا يظهر محتواها.
       </p>
       <iframe id="site-frame" title="صفحة الموقع" loading="lazy"
               referrerpolicy="no-referrer"></iframe>
