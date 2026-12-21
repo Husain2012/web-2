@@ -100,7 +100,7 @@ function closeTab(tabId) {
 
 function renderActiveTab() {
   const tab = getActiveTab();
-  queryInput.value = tab.query;
+  queryInput.value = tab.currentUrl || tab.query;
 
   if (tab.currentUrl) {
     const embeddedPage = getEmbeddedPage(tab.currentUrl);
@@ -223,8 +223,45 @@ function openSiteInViewer(address, title) {
   renderActiveTab();
 }
 
+function getDirectUrl(value) {
+  const input = value.trim();
+  if (!input) return null;
+
+  const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(input) || /^https?:/i.test(input);
+  if (hasScheme) {
+    try {
+      const destination = new URL(input);
+      return ["http:", "https:"].includes(destination.protocol) ? destination : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const looksLikeAddress = /^(?:localhost|(?:[a-z\d-]+\.)+[a-z]{2,}|\d{1,3}(?:\.\d{1,3}){3}|\[[\da-f:]+\]|[a-z\d-]+:\d{1,5})(?::\d{1,5})?(?:[/?#].*)?$/i;
+  if (!looksLikeAddress.test(input)) return null;
+
+  const host = input.split(/[/?#]/, 1)[0].replace(/:\d+$/, "").toLowerCase();
+  const isLocalAddress = host === "localhost"
+    || host.endsWith(".local")
+    || host.endsWith(".lan")
+    || host.endsWith(".test")
+    || host.startsWith("[")
+    || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
+    || /:\d+$/.test(input.split(/[/?#]/, 1)[0]);
+  try {
+    return new URL((isLocalAddress ? "http://" : "https://") + input);
+  } catch {
+    return null;
+  }
+}
+
 backToResults.addEventListener("click", () => {
   const tab = getActiveTab();
+  if (tab.results === null) {
+    tab.query = "";
+    tab.title = "بحث جديد";
+    renderTabs();
+  }
   tab.currentUrl = "";
   renderActiveTab();
 });
@@ -239,6 +276,18 @@ form.addEventListener("submit", async (event) => {
   if (!query) return;
 
   const tab = getActiveTab();
+  const directUrl = getDirectUrl(query);
+  if (directUrl) {
+    tab.query = "";
+    tab.results = null;
+    tab.title = directUrl.hostname;
+    tab.currentUrl = directUrl.href;
+    tab.currentTitle = directUrl.hostname;
+    renderTabs();
+    renderActiveTab();
+    return;
+  }
+
   tab.query = query;
   tab.title = query.slice(0, 24);
   tab.results = null;
