@@ -15,7 +15,12 @@ const maxRequestsPerWindow = 30;
 
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
-app.use(express.static(publicDirectory, { maxAge: "1h" }));
+app.use(express.static(publicDirectory, {
+  maxAge: 0,
+  setHeaders(res) {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  },
+}));
 
 function decodeXml(value) {
   const entities = {
