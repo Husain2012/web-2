@@ -5,6 +5,11 @@ const queryInput = document.getElementById("query");
 const submitButton = document.getElementById("submit-button");
 const statusBox = document.getElementById("status");
 const resultsBox = document.getElementById("results");
+const siteViewer = document.getElementById("site-viewer");
+const siteFrame = document.getElementById("site-frame");
+const viewerTitle = document.getElementById("viewer-title");
+const externalLink = document.getElementById("open-external");
+const backToResults = document.getElementById("back-to-results");
 
 function showMessage(message) {
   const box = document.createElement("div");
@@ -27,8 +32,10 @@ function showResults(results) {
     const link = document.createElement("a");
     link.textContent = result.title || "بدون عنوان";
     link.href = result.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      openSiteInViewer(result.url, result.title || result.host);
+    });
 
     const address = document.createElement("div");
     address.className = "url";
@@ -42,12 +49,39 @@ function showResults(results) {
   }
 }
 
+function openSiteInViewer(address, title) {
+  let destination;
+  try {
+    destination = new URL(address);
+  } catch {
+    return;
+  }
+  if (!["http:", "https:"].includes(destination.protocol)) return;
+
+  viewerTitle.textContent = title;
+  externalLink.href = destination.href;
+  siteFrame.src = destination.href;
+  resultsBox.hidden = true;
+  siteViewer.hidden = false;
+  statusBox.textContent = "عرض الموقع داخل NOVA";
+}
+
+backToResults.addEventListener("click", () => {
+  siteFrame.src = "about:blank";
+  siteViewer.hidden = true;
+  resultsBox.hidden = false;
+  statusBox.textContent = "نتائج البحث";
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const query = queryInput.value.trim();
   if (!query) return;
 
   statusBox.textContent = "جارٍ البحث...";
+  siteFrame.src = "about:blank";
+  siteViewer.hidden = true;
+  resultsBox.hidden = false;
   resultsBox.replaceChildren();
   submitButton.disabled = true;
 

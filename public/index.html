@@ -23,6 +23,19 @@
   <main>
     <p id="status" role="status" aria-live="polite"></p>
     <section id="results"></section>
+    <section id="site-viewer" class="site-viewer" hidden aria-label="عارض المواقع">
+      <div class="viewer-toolbar">
+        <button id="back-to-results" type="button">العودة إلى النتائج</button>
+        <span id="viewer-title" class="viewer-title"></span>
+        <a id="open-external" class="external-link"
+           target="_blank" rel="noopener noreferrer">فتح خارج NOVA</a>
+      </div>
+      <p class="viewer-note">
+        إذا منع الموقع عرضه هنا، استخدم «فتح خارج NOVA».
+      </p>
+      <iframe id="site-frame" title="صفحة الموقع" loading="lazy"
+              referrerpolicy="no-referrer"></iframe>
+    </section>
   </main>
 </body>
 </html>
