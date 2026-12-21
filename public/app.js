@@ -2,7 +2,6 @@
 
 const form = document.getElementById("search-form");
 const queryInput = document.getElementById("query");
-const submitButton = document.getElementById("submit-button");
 const statusBox = document.getElementById("status");
 const resultsBox = document.getElementById("results");
 const workspaceTabs = document.getElementById("workspace-tabs");
@@ -270,56 +269,24 @@ toggleFullscreenButton.addEventListener("click", () => {
   setViewerFullscreen(!siteViewer.classList.contains("fullscreen"));
 });
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+form.addEventListener("submit", (event) => {
   const query = queryInput.value.trim();
-  if (!query) return;
-
-  const tab = getActiveTab();
-  const directUrl = getDirectUrl(query);
-  if (directUrl) {
-    tab.query = "";
-    tab.results = null;
-    tab.title = directUrl.hostname;
-    tab.currentUrl = directUrl.href;
-    tab.currentTitle = directUrl.hostname;
-    renderTabs();
-    renderActiveTab();
+  if (!query) {
+    event.preventDefault();
     return;
   }
+  const directUrl = getDirectUrl(query);
+  if (!directUrl) return;
 
-  tab.query = query;
-  tab.title = query.slice(0, 24);
+  event.preventDefault();
+  const tab = getActiveTab();
+  tab.query = "";
   tab.results = null;
-  tab.currentUrl = "";
-  tab.currentTitle = "";
+  tab.title = directUrl.hostname;
+  tab.currentUrl = directUrl.href;
+  tab.currentTitle = directUrl.hostname;
   renderTabs();
-
-  statusBox.textContent = "جارٍ البحث...";
-  siteFrame.src = "about:blank";
-  siteViewer.hidden = true;
-  resultsBox.hidden = false;
-  resultsBox.replaceChildren();
-  submitButton.disabled = true;
-
-  try {
-    const response = await fetch("/api/search?q=" + encodeURIComponent(query));
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error || "تعذّر إكمال البحث.");
-    }
-
-    tab.results = data.results;
-    if (activeTabId === tab.id) renderActiveTab();
-  } catch (error) {
-    tab.results = [];
-    if (activeTabId === tab.id) {
-      statusBox.textContent = "تعذّر إكمال البحث";
-      showMessage(error.message || "تحقق من اتصال الإنترنت ثم حاول مجددًا.");
-    }
-  } finally {
-    submitButton.disabled = false;
-  }
+  renderActiveTab();
 });
 
 renderTabs();

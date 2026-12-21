@@ -7,7 +7,7 @@
   <title>NOVA Search</title>
   <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=5">
-  <script src="/app.js?v=6" defer></script>
+  <script src="/app.js?v=7" defer></script>
 </head>
 <body>
   <header>
@@ -15,10 +15,11 @@
     <h1>بحث الويب</h1>
     <p class="tagline">واجهة NOVA الخاصة للبحث على الويب</p>
     <nav id="workspace-tabs" class="workspace-tabs" aria-label="تبويبات NOVA"></nav>
-    <form id="search-form">
+    <form id="search-form" action="https://www.google.com/search" method="get"
+          target="_blank" rel="noopener noreferrer">
       <input id="query" name="q" type="search" maxlength="200"
-             placeholder="ابحث أو اكتب رابط موقع..." autocomplete="off" autofocus required>
-      <button id="submit-button" type="submit">بحث</button>
+             placeholder="ابحث في Google أو اكتب رابط موقع..." autocomplete="off" autofocus required>
+      <button id="submit-button" type="submit">بحث Google</button>
     </form>
   </header>
   <main>
