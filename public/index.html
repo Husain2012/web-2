@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NOVA Search</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">NOVA</div>
+    <h1>بحث الويب</h1>
+    <p class="tagline">واجهة NOVA الخاصة للبحث على الويب</p>
+    <form id="search-form">
+      <input id="query" name="q" type="search" maxlength="200"
+             placeholder="اكتب ما تريد البحث عنه..." autocomplete="off" autofocus required>
+      <button id="submit-button" type="submit">بحث</button>
+    </form>
+  </header>
+  <main>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="results"></section>
+  </main>
+</body>
+</html>

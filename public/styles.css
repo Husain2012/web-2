@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #e6edf3;
+  background: radial-gradient(ellipse at 50% 20%, #193447 0, #101923 48%, #0b1118 100%);
+  font: 16px "Segoe UI", Tahoma, sans-serif;
+}
+
+header {
+  padding: 48px 20px 24px;
+  text-align: center;
+}
+
+.brand {
+  margin-bottom: 12px;
+  color: #67d9cb;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 48px);
+  letter-spacing: 2px;
+}
+
+.tagline {
+  margin: 12px 0 25px;
+  color: #a7b5c2;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+  width: min(680px, 100%);
+  margin: auto;
+  padding: 8px;
+  border: 1px solid #334655;
+  border-radius: 18px;
+  background: #1b2834;
+  box-shadow: 0 16px 50px #0005;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 0;
+  outline: 0;
+  color: #e6edf3;
+  background: transparent;
+  font: inherit;
+}
+
+input::placeholder {
+  color: #8795a3;
+}
+
+button {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 12px;
+  color: #071613;
+  background: #58d1c2;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #78e2d5;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+main {
+  width: min(760px, calc(100% - 32px));
+  margin: 24px auto 60px;
+}
+
+#status {
+  min-height: 24px;
+  margin: 0 0 14px;
+  color: #a7b5c2;
+  font-size: 14px;
+}
+
+.result {
+  margin-bottom: 12px;
+  padding: 18px 20px;
+  border: 1px solid #263c4b;
+  border-radius: 14px;
+  background: #111e29;
+}
+
+.result:hover {
+  border-color: #58d1c2;
+  background: #14232e;
+}
+
+.result a {
+  color: #67d9cb;
+  font-size: 18px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.result a:hover {
+  text-decoration: underline;
+}
+
+.url {
+  margin-top: 6px;
+  color: #8fa99e;
+  font-size: 12px;
+  direction: ltr;
+  text-align: right;
+}
+
+.result p {
+  margin: 10px 0 0;
+  color: #bdc9d2;
+  line-height: 1.7;
+}
+
+.empty {
+  padding: 18px;
+  border: 1px solid #334655;
+  border-radius: 14px;
+  color: #bdc9d2;
+  background: #111e29;
+}
+
+@media (max-width: 500px) {
+  header {
+    padding-top: 32px;
+  }
+
+  form {
+    gap: 4px;
+  }
+
+  button {
+    padding: 9px 14px;
+  }
+}
