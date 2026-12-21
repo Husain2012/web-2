@@ -10,6 +10,8 @@ const siteViewer = document.getElementById("site-viewer");
 const siteFrame = document.getElementById("site-frame");
 const viewerTitle = document.getElementById("viewer-title");
 const backToResults = document.getElementById("back-to-results");
+const toggleFullscreenButton = document.getElementById("toggle-fullscreen");
+const viewerMessage = document.getElementById("viewer-message");
 
 let nextTabId = 2;
 let activeTabId = 1;
@@ -101,16 +103,30 @@ function renderActiveTab() {
   queryInput.value = tab.query;
 
   if (tab.currentUrl) {
-    siteFrame.src = tab.currentUrl;
+    const embeddedPage = getEmbeddedPage(tab.currentUrl);
+    document.body.classList.add("site-open");
     viewerTitle.textContent = tab.currentTitle;
     siteViewer.hidden = false;
     resultsBox.hidden = true;
     statusBox.textContent = "عرض الموقع داخل تبويب NOVA";
+    if (embeddedPage.message) {
+      siteFrame.hidden = true;
+      viewerMessage.textContent = embeddedPage.message;
+      viewerMessage.hidden = false;
+    } else {
+      viewerMessage.hidden = true;
+      siteFrame.hidden = false;
+      siteFrame.src = embeddedPage.url;
+    }
     return;
   }
 
+  document.body.classList.remove("site-open");
+  setViewerFullscreen(false);
   siteFrame.src = "about:blank";
   siteViewer.hidden = true;
+  viewerMessage.hidden = true;
+  siteFrame.hidden = false;
   resultsBox.hidden = false;
   if (tab.results === null) {
     resultsBox.replaceChildren();
@@ -119,6 +135,39 @@ function renderActiveTab() {
     showResults(tab.results);
     statusBox.textContent = "نتائج البحث عن: " + tab.query;
   }
+}
+
+function getEmbeddedPage(address) {
+  const destination = new URL(address);
+  const hostname = destination.hostname.toLowerCase().replace(/^www\./, "");
+  const isYouTube = hostname.endsWith(".youtube.com")
+    || hostname === "youtube.com"
+    || hostname === "youtu.be";
+  if (!isYouTube) return { url: destination.href };
+
+  let videoId = "";
+  if (hostname === "youtu.be") {
+    videoId = destination.pathname.split("/").filter(Boolean)[0] || "";
+  } else if (destination.pathname === "/watch") {
+    videoId = destination.searchParams.get("v") || "";
+  } else {
+    const match = destination.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/);
+    videoId = match ? match[1] : "";
+  }
+
+  if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return { url: "https://www.youtube-nocookie.com/embed/" + videoId };
+  }
+  return {
+    message: "يوتيوب يمنع عرض صفحته الرئيسية داخل إطار NOVA. روابط الفيديو المباشرة يمكن عرضها كمشغل مضمّن.",
+  };
+}
+
+function setViewerFullscreen(enabled) {
+  siteViewer.classList.toggle("fullscreen", enabled);
+  document.body.classList.toggle("viewer-fullscreen", enabled);
+  toggleFullscreenButton.textContent = enabled ? "تصغير الشاشة" : "تكبير الشاشة";
+  toggleFullscreenButton.setAttribute("aria-expanded", String(enabled));
 }
 
 function showMessage(message) {
@@ -178,6 +227,10 @@ backToResults.addEventListener("click", () => {
   const tab = getActiveTab();
   tab.currentUrl = "";
   renderActiveTab();
+});
+
+toggleFullscreenButton.addEventListener("click", () => {
+  setViewerFullscreen(!siteViewer.classList.contains("fullscreen"));
 });
 
 form.addEventListener("submit", async (event) => {

@@ -147,6 +147,10 @@ main {
   margin: 24px auto 60px;
 }
 
+body.site-open main {
+  width: min(1400px, calc(100% - 32px));
+}
+
 [hidden] {
   display: none !important;
 }
@@ -205,7 +209,7 @@ main {
 }
 
 .site-viewer {
-  width: min(1200px, calc(100% - 32px));
+  width: 100%;
   margin: 24px auto 48px;
 }
 
@@ -221,6 +225,10 @@ main {
 
 .viewer-toolbar button {
   flex: 0 0 auto;
+}
+
+.fullscreen-button {
+  margin-inline-start: auto;
 }
 
 .viewer-title {
@@ -239,6 +247,19 @@ main {
   font-size: 13px;
 }
 
+.viewer-message {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  padding: 28px;
+  border: 1px solid #263c4b;
+  border-radius: 0 0 14px 14px;
+  color: #bdc9d2;
+  background: #111e29;
+  line-height: 1.8;
+  text-align: center;
+}
+
 #site-frame {
   display: block;
   width: 100%;
@@ -247,6 +268,38 @@ main {
   border: 1px solid #263c4b;
   border-radius: 0 0 14px 14px;
   background: #fff;
+}
+
+body.viewer-fullscreen {
+  overflow: hidden;
+}
+
+.site-viewer.fullscreen {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 12px;
+  background: #0b1118;
+}
+
+.site-viewer.fullscreen .viewer-toolbar,
+.site-viewer.fullscreen .viewer-note {
+  flex: 0 0 auto;
+}
+
+.site-viewer.fullscreen #site-frame,
+.site-viewer.fullscreen .viewer-message {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: auto;
 }
 
 @media (max-width: 500px) {

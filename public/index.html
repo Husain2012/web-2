@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>NOVA Search</title>
-  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=3">
-  <script src="/app.js?v=3" defer></script>
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <script src="/app.js?v=5" defer></script>
 </head>
 <body>
   <header>
@@ -28,12 +28,17 @@
       <div class="viewer-toolbar">
         <button id="back-to-results" type="button">العودة إلى النتائج</button>
         <span id="viewer-title" class="viewer-title"></span>
+        <button id="toggle-fullscreen" class="fullscreen-button" type="button"
+                aria-expanded="false">تكبير الشاشة</button>
       </div>
       <p class="viewer-note">
-        بعض المواقع تمنع عرضها داخل NOVA؛ في هذه الحالة قد لا يظهر محتواها.
+        مواقع مثل YouTube قد تمنع تضمين صفحتها. لا يستطيع NOVA تجاوز هذا المنع.
       </p>
+      <div id="viewer-message" class="viewer-message" hidden></div>
       <iframe id="site-frame" title="صفحة الموقع" loading="lazy"
               sandbox="allow-forms allow-scripts"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
               referrerpolicy="no-referrer"></iframe>
     </section>
   </main>
